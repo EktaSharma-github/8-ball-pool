@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08251a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="8-ball pool you can play with a friend online, with a built-in coach that reviews every shot.">
+<title>8 Ball Coach</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="home-inner">
+      <div class="logo"><span>8</span></div>
+      <h1>8 Ball Coach</h1>
+      <p class="tag">Play your friends. Get coached like a pro.</p>
+      <label class="field"><span>Your name</span><input id="name-input" maxlength="14" placeholder="Player" autocomplete="nickname"></label>
+      <button class="btn primary big" data-go="online">🌐 Play a friend online</button>
+      <button class="btn big" data-go="local">📱 Pass &amp; play (one phone)</button>
+      <button class="btn big" data-go="bot">🤖 Practice vs Coach Bot</button>
+      <button class="btn ghost" data-go="rules">📖 Learn the rules &amp; basics</button>
+      <div class="settings">
+        <label>Coach
+          <select id="coach-level">
+            <option value="full">Full coaching</option>
+            <option value="review">After-shot review only</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="voice-toggle"> 🔊 Coach voice</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONLINE LOBBY -->
+  <section id="screen-online" class="screen">
+    <div class="panel">
+      <button class="back" data-go="home">‹ Back</button>
+      <h2>Play a friend online</h2>
+      <label class="field"><span>Your name</span><input id="online-name" maxlength="14" placeholder="Player" autocomplete="nickname"></label>
+      <div id="lobby-choose">
+        <button class="btn primary big" id="btn-create">Create a room</button>
+        <div class="or">or join your friend's room</div>
+        <div class="join-row">
+          <input id="join-code" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+          <button class="btn primary" id="btn-join">Join</button>
+        </div>
+      </div>
+      <div id="lobby-wait" class="hidden">
+        <p>Send this code to your friend:</p>
+        <div class="room-code" id="room-code">·····</div>
+        <button class="btn primary" id="btn-share">📤 Share invite link</button>
+        <p class="muted" id="lobby-status">Waiting for your friend to join…</p>
+        <div class="spinner"></div>
+      </div>
+      <p class="error" id="lobby-error"></p>
+      <p class="muted small">Online play is direct phone-to-phone. Both of you need this page open. Works best on Wi-Fi or 4G/5G in Chrome or Safari.</p>
+    </div>
+  </section>
+
+  <!-- PASS & PLAY -->
+  <section id="screen-local" class="screen">
+    <div class="panel">
+      <button class="back" data-go="home">‹ Back</button>
+      <h2>Pass &amp; play</h2>
+      <p class="muted">Take turns on this phone. The coach reviews each player's shots by name.</p>
+      <label class="field"><span>Player 1</span><input id="local-p1" maxlength="14" placeholder="Player 1"></label>
+      <label class="field"><span>Player 2</span><input id="local-p2" maxlength="14" placeholder="Player 2"></label>
+      <button class="btn primary big" id="btn-local-start">Rack 'em up</button>
+    </div>
+  </section>
+
+  <!-- BOT -->
+  <section id="screen-bot" class="screen">
+    <div class="panel">
+      <button class="back" data-go="home">‹ Back</button>
+      <h2>Practice vs Coach Bot</h2>
+      <p class="muted">The bot uses the same brain as the coach — it'll show you how good players think.</p>
+      <div class="level-row">
+        <button class="btn big" data-bot="easy">😊 Easy</button>
+        <button class="btn big" data-bot="medium">😎 Medium</button>
+        <button class="btn big" data-bot="hard">🔥 Hard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="screen">
+    <header class="hud">
+      <div class="pl" id="pl0"><div class="pl-top"><span class="dot"></span><span class="nm">P1</span></div><div class="grp">Open</div><div class="mini-balls"></div></div>
+      <button class="icon-btn" id="btn-menu" aria-label="Menu">☰</button>
+      <div class="pl right" id="pl1"><div class="pl-top"><span class="nm">P2</span><span class="dot"></span></div><div class="grp">Open</div><div class="mini-balls"></div></div>
+    </header>
+    <div id="table-wrap">
+      <canvas id="table"></canvas>
+      <div id="status"></div>
+      <div id="coach" class="hidden">
+        <div class="coach-head">
+          <div class="coach-avatar">🧢</div>
+          <div class="coach-title"></div>
+          <button class="coach-close" aria-label="Close">✕</button>
+        </div>
+        <div class="coach-text"></div>
+        <div class="coach-tip"></div>
+        <div class="coach-actions"></div>
+      </div>
+      <button id="coach-reopen" class="hidden" aria-label="Coach">🧢</button>
+      <div id="toast"></div>
+    </div>
+    <footer class="controls">
+      <button id="spin-btn" class="spin-btn" aria-label="Spin"><span class="spin-ball"><span class="spin-dot"></span></span><span class="lbl">Spin</span></button>
+      <div class="power-box">
+        <div class="fine">
+          <button id="aim-left" aria-label="Rotate aim left">⟲</button>
+          <span class="lbl">fine aim</span>
+          <button id="aim-right" aria-label="Rotate aim right">⟳</button>
+        </div>
+        <div class="power-row">
+          <input type="range" id="power" min="5" max="100" value="50" aria-label="Power">
+          <span id="power-val">50%</span>
+        </div>
+      </div>
+      <button id="btn-shoot" class="btn primary shoot">SHOOT</button>
+      <button id="btn-hint" class="hint-btn" aria-label="Coach hint">💡</button>
+    </footer>
+    <div id="emotes" class="hidden">
+      <button data-emote="👏 Nice shot!">👏</button>
+      <button data-emote="😂">😂</button>
+      <button data-emote="😱">😱</button>
+      <button data-emote="🔥 On fire!">🔥</button>
+      <button data-emote="🤝 GG">🤝</button>
+    </div>
+  </section>
+
+  <!-- SPIN PICKER -->
+  <div id="modal-spin" class="modal hidden">
+    <div class="sheet small">
+      <h3>Cue ball spin</h3>
+      <p class="muted small">Tap where to hit the cue ball. <b>Top</b> = follow (rolls forward after contact). <b>Bottom</b> = draw (comes back). <b>Sides</b> = english off the cushions.</p>
+      <div id="spin-pad"><div class="pad-ball"><div class="pad-cross"></div><div class="pad-dot"></div></div></div>
+      <div class="row"><button class="btn" id="spin-reset">Center</button><button class="btn primary" id="spin-done">Done</button></div>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="modal-menu" class="modal hidden">
+    <div class="sheet small">
+      <h3>Menu</h3>
+      <button class="btn" id="menu-rules">📖 Rules &amp; tips</button>
+      <button class="btn" id="menu-guide">🎯 Toggle aim guide</button>
+      <button class="btn" id="menu-voice">🔊 Toggle coach voice</button>
+      <select id="menu-coach" class="btn">
+        <option value="full">Coach: Full coaching</option>
+        <option value="review">Coach: Review only</option>
+        <option value="off">Coach: Off</option>
+      </select>
+      <button class="btn danger" id="menu-quit">🚪 Leave game</button>
+      <button class="btn primary" id="menu-close">Back to game</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="modal-over" class="modal hidden">
+    <div class="sheet">
+      <div class="trophy" id="over-icon">🏆</div>
+      <h2 id="over-title">You win!</h2>
+      <p id="over-reason" class="muted"></p>
+      <div id="over-stats"></div>
+      <h3>🧢 Coach's notes</h3>
+      <ul id="over-tips"></ul>
+      <div class="row"><button class="btn" id="over-home">Home</button><button class="btn primary" id="over-again">Play again</button></div>
+      <p class="muted small" id="over-wait"></p>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div id="modal-rules" class="modal hidden">
+    <div class="sheet tall">
+      <button class="coach-close sheet-close" data-close="modal-rules" aria-label="Close">✕</button>
+      <h2>8-ball, explained like a friend would</h2>
+      <div class="rules">
+        <h3>🎯 The goal</h3>
+        <p>There are 15 balls. <b>Solids</b> are 1–7, <b>stripes</b> are 9–15, and the black <b>8</b> is special. One of you gets solids, the other stripes. Sink all of yours, <i>then</i> sink the 8 to win.</p>
+        <h3>💥 The break</h3>
+        <p>The first player places the white cue ball anywhere <b>behind the dotted line</b> and smashes the rack. Aim straight at the front ball and hit it at full power. If something drops, you keep shooting.</p>
+        <h3>🟢 Open table — picking your group</h3>
+        <p>After the break the table is "open". You can hit any ball except the 8. The first ball you legally sink decides your group: sink a solid → you're solids.</p>
+        <h3>🔁 Your turn</h3>
+        <p>You keep shooting as long as you sink one of your own balls. Miss, and it's your friend's turn.</p>
+        <h3>🚫 Fouls (opponent gets ball in hand)</h3>
+        <ul>
+          <li><b>Scratch</b> — the cue ball goes in a pocket.</li>
+          <li><b>Wrong ball first</b> — the first ball you hit must be one of yours (or the 8 when it's your last ball).</li>
+          <li><b>No hit</b> — you missed every ball.</li>
+          <li><b>No cushion</b> — after contact, some ball must touch a cushion or go in.</li>
+          <li><b>Hitting the 8 first</b> while you still have balls left.</li>
+        </ul>
+        <p><b>Ball in hand</b> means the other player can put the cue ball <i>anywhere</i> on the table. That's a huge advantage — so avoid fouls!</p>
+        <h3>🎱 The 8-ball</h3>
+        <ul>
+          <li>Sink the 8 after clearing your group (and without fouling) → <b>you win</b>.</li>
+          <li>Sink the 8 early → <b>you lose</b>.</li>
+          <li>Sink the 8 but scratch or foul on that shot → <b>you lose</b>.</li>
+          <li>8 goes in on the break → it's put back on its spot, no harm done.</li>
+        </ul>
+        <p class="muted small">We play casual "no call" rules: you don't have to announce your pocket.</p>
+
+        <h2>How to actually get good</h2>
+        <h3>👻 Aim with the ghost ball</h3>
+        <p>Imagine a "ghost" cue ball touching the object ball, exactly opposite the pocket. Send the cue ball to <i>that</i> spot. The white circle in the aim guide is your ghost ball; the yellow line shows where the object ball will go.</p>
+        <h3>📐 The tangent line</h3>
+        <p>After hitting a ball, the cue ball runs off at about 90° to the object ball's path — the dotted line in the guide. That's how most scratches happen. Check it before every shot.</p>
+        <h3>🌀 Spin: follow and draw</h3>
+        <p><b>Follow</b> (hit high): the cue ball keeps rolling forward after contact. <b>Draw</b> (hit low): it comes back toward you. On straight shots near a pocket, use draw or less power so you don't follow the ball in.</p>
+        <h3>🐢 Speed control</h3>
+        <p>Most shots need 30–60% power. Hitting hard makes balls rattle and sends the cue ball flying. Soft and accurate beats hard and lucky.</p>
+        <h3>🧠 Think one shot ahead</h3>
+        <p>Before you shoot, decide where the cue ball should stop so your <i>next</i> shot is easy. That's the difference between beginners and good players.</p>
+        <h3>🛡️ Play safe when there's no pot</h3>
+        <p>No good pot? Tap one of your balls softly and leave the cue ball where your friend has no shot. Still get a ball to a cushion though!</p>
+
+        <h2>Controls</h2>
+        <ul>
+          <li><b>Aim:</b> touch and drag anywhere on the table.</li>
+          <li><b>Fine aim:</b> ⟲ ⟳ buttons (hold them).</li>
+          <li><b>Power:</b> the slider. <b>Shoot:</b> the big button.</li>
+          <li><b>Spin:</b> tap the little white ball.</li>
+          <li><b>Ball in hand:</b> drag the cue ball where you want it.</li>
+          <li><b>💡 Coach:</b> shows the best shot and why.</li>
+        </ul>
+      </div>
+      <button class="btn primary" data-close="modal-rules">Got it</button>
+    </div>
+  </div>
+
+</div>
+<script src="js/physics.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/render.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

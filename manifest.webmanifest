@@ -1,0 +1,10 @@
+{
+  "name": "8 Ball Coach",
+  "short_name": "8 Ball",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08251a",
+  "theme_color": "#08251a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
